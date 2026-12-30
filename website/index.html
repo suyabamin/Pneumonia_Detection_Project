@@ -1,44 +1,198 @@
-<!DOCTYPE html> <!-- HTML5 document শুরু হচ্ছে। -->
-<html lang="bn"> <!-- page-এর ভাষা বাংলা set করা হচ্ছে। -->
-<head> <!-- head অংশ শুরু: এখানে page-এর setting থাকে। -->
-  <meta charset="UTF-8"> <!-- বাংলা লেখা ঠিকমতো দেখাতে UTF-8 encoding। -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- mobile-এ ঠিক আকারে দেখানোর setting। -->
-  <title>Pneumonia Detection — Research Prototype</title> <!-- browser tab-এ দেখানো title। -->
-  <link rel="stylesheet" href="style.css"> <!-- style.css ফাইল থেকে design আনা হচ্ছে। -->
-</head> <!-- head অংশ শেষ। -->
-<body> <!-- body শুরু: user যা দেখবে সব এখানে। -->
-  <main class="card"> <!-- মাঝখানের মূল card box। -->
-    <h1>🩻 Pneumonia Detection</h1> <!-- বড় heading। -->
-    <p class="subtitle">Chest X-ray upload করুন — MobileNetV2 model prediction দেবে।</p> <!-- ছোট বর্ণনা। -->
-    <p class="warning">⚠️ Research prototype only — এটি medical diagnosis নয়।</p> <!-- চিকিৎসা-সতর্কতা। -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AFK0.1 — Pneumonia Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
 
-    <label for="apiBase">API address (FastAPI server):</label> <!-- API address-এর label। -->
-    <input id="apiBase" type="text" value="http://localhost:8000"> <!-- FastAPI server-এর ঠিকানা; deploy হলে বদলাতে হবে। -->
-    <p id="healthStatus" class="health">Server check করা হচ্ছে…</p> <!-- server চলছে কিনা এখানে দেখাবে। -->
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 12c0-4 3-7 7-7s7 3 7 7-3 7-7 7"/>
+            <circle cx="9" cy="10" r="1.2" fill="currentColor"/>
+            <circle cx="15" cy="10" r="1.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">AFK0.1</span>
+          <span class="brand-sub">Chest X-Ray Analysis</span>
+        </div>
+      </div>
 
-    <label for="fileInput">X-ray ছবি বেছে নিন:</label> <!-- ছবি বাছার label। -->
-    <input id="fileInput" type="file" accept="image/*"> <!-- ছবি upload করার input; শুধু image file নেবে। -->
-    <img id="preview" alt="Upload করা X-ray preview" hidden> <!-- বেছে নেওয়া ছবির preview; শুরুতে লুকানো। -->
+      <div id="healthPill" class="health-pill checking" role="status" aria-live="polite">
+        <span class="dot"></span>
+        <span id="healthText">Checking server…</span>
+      </div>
+    </header>
 
-    <button id="predictBtn" disabled>Prediction নিন</button> <!-- prediction button; ছবি না বাছলে disabled। -->
-    <p id="status" class="status"></p> <!-- loading / error message এখানে দেখাবে। -->
+    <main class="hero">
+      <div class="eyebrow">Model AFK0.1 · Research Prototype</div>
+      <h1>Pneumonia Detection<br>from Chest X-Rays</h1>
+      <p class="subtitle">
+        Upload a chest X-ray image to run instant binary classification using <strong>AFK0.1</strong>.
+        View calibrated class probabilities and decision threshold side by side.
+      </p>
+    </main>
 
-    <section id="result" hidden> <!-- result অংশ; prediction এলে দেখাবে। -->
-      <h2 id="predictionText"></h2> <!-- NORMAL / PNEUMONIA বড় করে দেখাবে। -->
-      <div class="bar-row"> <!-- PNEUMONIA probability bar-এর সারি। -->
-        <span>PNEUMONIA</span> <!-- bar-এর নাম। -->
-        <div class="bar"><div id="pneumoniaBar" class="fill pneumonia"></div></div> <!-- লাল bar; width JS দিয়ে set হবে। -->
-        <span id="pneumoniaPct"></span> <!-- শতাংশ লেখা। -->
-      </div> <!-- PNEUMONIA সারি শেষ। -->
-      <div class="bar-row"> <!-- NORMAL probability bar-এর সারি। -->
-        <span>NORMAL</span> <!-- bar-এর নাম। -->
-        <div class="bar"><div id="normalBar" class="fill normal"></div></div> <!-- সবুজ bar। -->
-        <span id="normalPct"></span> <!-- শতাংশ লেখা। -->
-      </div> <!-- NORMAL সারি শেষ। -->
-      <p id="metaText" class="meta"></p> <!-- model ও threshold তথ্য। -->
-      <p id="disclaimerText" class="warning"></p> <!-- API থেকে আসা disclaimer। -->
-    </section> <!-- result অংশ শেষ। -->
-  </main> <!-- মূল card শেষ। -->
-  <script src="script.js"></script> <!-- script.js ফাইল থেকে logic আনা হচ্ছে। -->
-</body> <!-- body শেষ। -->
-</html> <!-- document শেষ। -->
+    <section class="workspace">
+      <div class="card upload-card">
+        <div class="card-header">
+          <h2>Upload X-Ray</h2>
+          <button id="settingsToggle" class="icon-btn" type="button" aria-expanded="false" aria-controls="apiSettings">
+            API Settings
+          </button>
+        </div>
+
+        <div id="apiSettings" class="api-settings" hidden>
+          <label for="apiBase">Backend API URL</label>
+          <div class="api-row">
+            <input id="apiBase" type="url" value="http://localhost:8000" placeholder="http://localhost:8000" spellcheck="false">
+            <button id="checkHealthBtn" class="secondary-btn" type="button">Check</button>
+          </div>
+          <p class="field-hint">Default local FastAPI endpoint. Update this when deployed (e.g. Hugging Face Spaces URL).</p>
+        </div>
+
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload chest X-ray image">
+          <input id="fileInput" type="file" accept="image/*" hidden>
+
+          <div id="dropPlaceholder" class="drop-placeholder">
+            <div class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <p class="drop-title">Drop your X-ray image here</p>
+            <p class="drop-sub">or <span class="link-text">browse from your device</span></p>
+            <p class="drop-meta">Supports JPG, PNG, JPEG · Max 10 MB</p>
+          </div>
+
+          <div id="previewWrap" class="preview-wrap" hidden>
+            <div class="preview-stage">
+              <img id="preview" alt="Uploaded chest X-ray preview">
+              <div id="scanOverlay" class="scan-overlay" hidden aria-hidden="true">
+                <div class="scan-grid"></div>
+                <div class="scan-beam"></div>
+                <span class="scan-corner tl"></span>
+                <span class="scan-corner tr"></span>
+                <span class="scan-corner bl"></span>
+                <span class="scan-corner br"></span>
+                <div class="scan-badge">
+                  <span class="scan-dot"></span>
+                  <span>Scanning with AFK0.1…</span>
+                </div>
+              </div>
+            </div>
+            <div class="preview-overlay">
+              <span id="fileName" class="file-name"></span>
+              <button id="removeBtn" class="remove-btn" type="button">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="predictBtn" class="primary-btn" type="button" disabled>
+            <span id="predictSpinner" class="spinner" hidden aria-hidden="true"></span>
+            <span id="predictBtnLabel">Analyze with AFK0.1</span>
+          </button>
+        </div>
+
+        <p id="status" class="status" role="alert"></p>
+      </div>
+
+      <div class="card result-card">
+        <div class="card-header">
+          <h2>Analysis Result</h2>
+          <span class="model-tag">AFK0.1</span>
+        </div>
+
+        <div id="resultEmpty" class="result-empty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <path d="M7 15l3-3 3 3 4-5"/>
+            </svg>
+          </div>
+          <p class="empty-title">No scan analyzed yet</p>
+          <p class="empty-sub">Upload a chest X-ray on the left and click <strong>Analyze with AFK0.1</strong> to view predictions.</p>
+        </div>
+
+        <div id="resultContent" class="result-content" hidden>
+          <div class="verdict-box" id="verdictBox">
+            <span class="verdict-label">Prediction</span>
+            <div class="verdict-row">
+              <h3 id="predictionText">—</h3>
+              <span id="confidenceBadge" class="confidence-badge">—</span>
+            </div>
+          </div>
+
+          <div class="bars">
+            <div class="bar-block">
+              <div class="bar-meta">
+                <span class="bar-name">PNEUMONIA</span>
+                <span id="pneumoniaPct" class="bar-value">0.00%</span>
+              </div>
+              <div class="bar-track">
+                <div id="pneumoniaBar" class="bar-fill pneumonia"></div>
+                <div id="thresholdMarker" class="threshold-marker" title="Decision threshold"></div>
+              </div>
+              <div class="threshold-note">
+                Decision threshold: <strong id="thresholdLabel">92.98%</strong>
+              </div>
+            </div>
+
+            <div class="bar-block">
+              <div class="bar-meta">
+                <span class="bar-name">NORMAL</span>
+                <span id="normalPct" class="bar-value">0.00%</span>
+              </div>
+              <div class="bar-track">
+                <div id="normalBar" class="bar-fill normal"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">Model</span>
+              <span id="metaModel" class="meta-val">AFK0.1</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Threshold</span>
+              <span id="metaThreshold" class="meta-val">0.929774</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Response Time</span>
+              <span id="metaLatency" class="meta-val">—</span>
+            </div>
+          </div>
+
+          <button id="resetBtn" class="secondary-btn full-width" type="button">Analyze Another Image</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="disclaimer">
+        <strong>Research Prototype Notice:</strong>
+        <span id="disclaimerText">
+          AFK0.1 is a research prototype only and is not a medical diagnosis. Model was trained on pediatric chest X-ray data (ages ~1–5); adult performance is not guaranteed. Always consult a qualified clinician.
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

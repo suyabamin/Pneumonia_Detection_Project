@@ -1,79 +1,244 @@
-// Pneumonia Detection website-এর logic — প্রতিটা line-এ বাংলা comment।
-// এই website সরাসরি model চালায় না; FastAPI backend-এর /predict API call করে।
-const apiBaseInput = document.getElementById("apiBase"); // API address input-টা ধরা হচ্ছে।
-const healthStatus = document.getElementById("healthStatus"); // server status লেখার জায়গা।
-const fileInput = document.getElementById("fileInput"); // ছবি বাছার input।
-const preview = document.getElementById("preview"); // ছবির preview element।
-const predictBtn = document.getElementById("predictBtn"); // prediction button।
-const statusText = document.getElementById("status"); // error/loading message-এর জায়গা।
-const resultSection = document.getElementById("result"); // result দেখানোর অংশ।
-const predictionText = document.getElementById("predictionText"); // NORMAL/PNEUMONIA বড় লেখা।
-const pneumoniaBar = document.getElementById("pneumoniaBar"); // PNEUMONIA bar-এর ভরা অংশ।
-const normalBar = document.getElementById("normalBar"); // NORMAL bar-এর ভরা অংশ।
-const pneumoniaPct = document.getElementById("pneumoniaPct"); // PNEUMONIA শতাংশ লেখা।
-const normalPct = document.getElementById("normalPct"); // NORMAL শতাংশ লেখা।
-const metaText = document.getElementById("metaText"); // model/threshold তথ্যের জায়গা।
-const disclaimerText = document.getElementById("disclaimerText"); // disclaimer লেখার জায়গা।
+// AFK0.1 Pneumonia Detection web client.
+// Communicates with the FastAPI backend (/health and /predict).
 
-function apiBase() { // API address পরিষ্কার করে দেওয়ার function।
-  return apiBaseInput.value.trim().replace(/\/$/, ""); // শেষে "/" থাকলে বাদ দেওয়া হচ্ছে।
-} // apiBase function শেষ।
+const apiBaseInput = document.getElementById("apiBase");
+const apiSettings = document.getElementById("apiSettings");
+const settingsToggle = document.getElementById("settingsToggle");
+const checkHealthBtn = document.getElementById("checkHealthBtn");
+const healthPill = document.getElementById("healthPill");
+const healthText = document.getElementById("healthText");
 
-async function checkHealth() { // FastAPI server চলছে কিনা check করার function।
-  try { // server-এ request পাঠানোর চেষ্টা।
-    const res = await fetch(apiBase() + "/health"); // /health endpoint call করা হচ্ছে।
-    const data = await res.json(); // উত্তর JSON আকারে পড়া হচ্ছে।
-    healthStatus.textContent = "✅ Server চলছে — model loaded: " + data.model_loaded; // সফল message।
-    healthStatus.className = "health ok"; // সবুজ রং set করা হচ্ছে।
-  } catch (err) { // server না চললে এখানে আসবে।
-    healthStatus.textContent = "❌ Server পাওয়া যাচ্ছে না — আগে FastAPI চালান (uvicorn main:app --port 8000)"; // error message।
-    healthStatus.className = "health bad"; // লাল রং set করা হচ্ছে।
-  } // try-catch শেষ।
-} // checkHealth function শেষ।
+const dropZone = document.getElementById("dropZone");
+const dropPlaceholder = document.getElementById("dropPlaceholder");
+const previewWrap = document.getElementById("previewWrap");
+const fileInput = document.getElementById("fileInput");
+const preview = document.getElementById("preview");
+const scanOverlay = document.getElementById("scanOverlay");
+const fileName = document.getElementById("fileName");
+const removeBtn = document.getElementById("removeBtn");
 
-fileInput.addEventListener("change", () => { // ছবি বাছলেই এই code চলবে।
-  const file = fileInput.files[0]; // বেছে নেওয়া প্রথম ফাইলটা নেওয়া হচ্ছে।
-  if (!file) return; // ফাইল না থাকলে কিছু করা হবে না।
-  preview.src = URL.createObjectURL(file); // ছবির অস্থায়ী URL বানিয়ে preview-তে দেওয়া হচ্ছে।
-  preview.hidden = false; // preview এখন দেখানো হচ্ছে।
-  predictBtn.disabled = false; // prediction button চালু করা হচ্ছে।
-  resultSection.hidden = true; // পুরনো result লুকানো হচ্ছে।
-  statusText.textContent = ""; // পুরনো error message মুছে ফেলা হচ্ছে।
-}); // change event শেষ।
+const predictBtn = document.getElementById("predictBtn");
+const predictSpinner = document.getElementById("predictSpinner");
+const predictBtnLabel = document.getElementById("predictBtnLabel");
+const statusText = document.getElementById("status");
 
-predictBtn.addEventListener("click", async () => { // button click করলে prediction শুরু।
-  const file = fileInput.files[0]; // upload করার ছবিটা নেওয়া হচ্ছে।
-  if (!file) return; // ছবি না থাকলে থামা হচ্ছে।
-  predictBtn.disabled = true; // double click ঠেকাতে button বন্ধ করা হচ্ছে।
-  statusText.style.color = "#94a3b8"; // loading লেখা ধূসর করা হচ্ছে।
-  statusText.textContent = "⏳ Prediction হচ্ছে…"; // loading message দেখানো হচ্ছে।
-  try { // API call-এর চেষ্টা শুরু।
-    const formData = new FormData(); // form-data বানানো হচ্ছে (file upload-এর জন্য)।
-    formData.append("file", file); // "file" নামে ছবিটা যোগ করা হচ্ছে — API এই নামটাই চায়।
-    const res = await fetch(apiBase() + "/predict", { method: "POST", body: formData }); // /predict-এ ছবি পাঠানো হচ্ছে।
-    const data = await res.json(); // উত্তর JSON পড়া হচ্ছে।
-    if (!res.ok) throw new Error(data.detail || "API error " + res.status); // error হলে message ছোড়া হচ্ছে।
-    showResult(data); // result দেখানোর function call করা হচ্ছে।
-    statusText.textContent = ""; // loading message মুছে ফেলা হচ্ছে।
-  } catch (err) { // কোনো error হলে এখানে আসবে।
-    statusText.style.color = "#f87171"; // error লেখা লাল করা হচ্ছে।
-    statusText.textContent = "❌ " + err.message; // error message দেখানো হচ্ছে।
-  } finally { // সফল হোক বা error, শেষে এটা চলবেই।
-    predictBtn.disabled = false; // button আবার চালু করা হচ্ছে।
-  } // try-catch-finally শেষ।
-}); // click event শেষ।
+const resultEmpty = document.getElementById("resultEmpty");
+const resultContent = document.getElementById("resultContent");
+const verdictBox = document.getElementById("verdictBox");
+const predictionText = document.getElementById("predictionText");
+const confidenceBadge = document.getElementById("confidenceBadge");
+const pneumoniaBar = document.getElementById("pneumoniaBar");
+const normalBar = document.getElementById("normalBar");
+const pneumoniaPct = document.getElementById("pneumoniaPct");
+const normalPct = document.getElementById("normalPct");
+const thresholdMarker = document.getElementById("thresholdMarker");
+const thresholdLabel = document.getElementById("thresholdLabel");
+const metaModel = document.getElementById("metaModel");
+const metaThreshold = document.getElementById("metaThreshold");
+const metaLatency = document.getElementById("metaLatency");
+const resetBtn = document.getElementById("resetBtn");
+const disclaimerText = document.getElementById("disclaimerText");
 
-function showResult(data) { // API-র JSON উত্তর page-এ দেখানোর function।
-  resultSection.hidden = false; // result অংশ দেখানো হচ্ছে।
-  predictionText.textContent = data.prediction; // NORMAL / PNEUMONIA লেখা বসানো হচ্ছে।
-  predictionText.className = data.prediction === "PNEUMONIA" ? "pneumonia" : "normal"; // রং set করা হচ্ছে।
-  pneumoniaBar.style.width = (data.pneumonia_probability * 100) + "%"; // PNEUMONIA bar-এর width।
-  normalBar.style.width = (data.normal_probability * 100) + "%"; // NORMAL bar-এর width।
-  pneumoniaPct.textContent = (data.pneumonia_probability * 100).toFixed(2) + "%"; // PNEUMONIA শতাংশ।
-  normalPct.textContent = (data.normal_probability * 100).toFixed(2) + "%"; // NORMAL শতাংশ।
-  metaText.textContent = "Model: " + data.model + " | Threshold: " + data.threshold; // model তথ্য।
-  disclaimerText.textContent = "⚠️ " + data.disclaimer; // disclaimer দেখানো হচ্ছে।
-} // showResult function শেষ।
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+let selectedFile = null;
+let previewUrl = null;
 
-apiBaseInput.addEventListener("change", checkHealth); // API address বদলালে আবার health check।
-checkHealth(); // page খুললেই প্রথমে server check করা হচ্ছে।
+function apiBase() {
+  return apiBaseInput.value.trim().replace(/\/$/, "");
+}
+
+function setStatus(message, isError = true) {
+  statusText.style.color = isError ? "#fda4af" : "#94a3b8";
+  statusText.textContent = message;
+}
+
+function setLoading(isLoading) {
+  predictBtn.disabled = isLoading || !selectedFile;
+  removeBtn.disabled = isLoading;
+  predictSpinner.hidden = !isLoading;
+  scanOverlay.hidden = !isLoading;
+  previewWrap.classList.toggle("scanning", isLoading);
+  predictBtnLabel.textContent = isLoading ? "Analyzing…" : "Analyze with AFK0.1";
+}
+
+function clearSelection() {
+  selectedFile = null;
+  fileInput.value = "";
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+  preview.removeAttribute("src");
+  previewWrap.hidden = true;
+  dropPlaceholder.hidden = false;
+  dropZone.classList.remove("has-image");
+  predictBtn.disabled = true;
+  resultContent.hidden = true;
+  resultEmpty.hidden = false;
+  setStatus("");
+}
+
+function handleFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    setStatus("Please select a valid image file (JPG, PNG, or JPEG).");
+    return;
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    setStatus("File is too large. Maximum allowed size is 10 MB.");
+    return;
+  }
+
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  selectedFile = file;
+  previewUrl = URL.createObjectURL(file);
+  preview.src = previewUrl;
+  fileName.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+
+  dropPlaceholder.hidden = true;
+  previewWrap.hidden = false;
+  dropZone.classList.add("has-image");
+  predictBtn.disabled = false;
+  resultContent.hidden = true;
+  resultEmpty.hidden = false;
+  setStatus("");
+}
+
+async function checkHealth() {
+  healthPill.className = "health-pill checking";
+  healthText.textContent = "Checking server…";
+
+  try {
+    const res = await fetch(`${apiBase()}/health`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data.model_loaded) {
+      healthPill.className = "health-pill ok";
+      healthText.textContent = `${data.model || "AFK0.1"} Ready`;
+    } else {
+      healthPill.className = "health-pill bad";
+      healthText.textContent = "Model not loaded";
+    }
+  } catch {
+    healthPill.className = "health-pill bad";
+    healthText.textContent = "Server offline";
+  }
+}
+
+function showResult(data, latencyMs) {
+  const isPneumonia = data.prediction === "PNEUMONIA";
+  const pProb = Number(data.pneumonia_probability) || 0;
+  const nProb = Number(data.normal_probability) || 0;
+  const threshold = Number(data.threshold) || 0.929774;
+
+  resultEmpty.hidden = true;
+  resultContent.hidden = false;
+
+  verdictBox.className = `verdict-box ${isPneumonia ? "pneumonia" : "normal"}`;
+  predictionText.textContent = data.prediction;
+
+  const winningPct = (isPneumonia ? pProb : nProb) * 100;
+  confidenceBadge.textContent = `${winningPct.toFixed(1)}% prob`;
+
+  // Animate bars smoothly on next frame.
+  pneumoniaBar.style.width = "0%";
+  normalBar.style.width = "0%";
+  requestAnimationFrame(() => {
+    pneumoniaBar.style.width = `${Math.min(100, Math.max(0, pProb * 100))}%`;
+    normalBar.style.width = `${Math.min(100, Math.max(0, nProb * 100))}%`;
+  });
+
+  pneumoniaPct.textContent = `${(pProb * 100).toFixed(2)}%`;
+  normalPct.textContent = `${(nProb * 100).toFixed(2)}%`;
+
+  const thresholdPct = Math.min(100, Math.max(0, threshold * 100));
+  thresholdMarker.style.left = `${thresholdPct}%`;
+  thresholdLabel.textContent = `${thresholdPct.toFixed(2)}%`;
+
+  metaModel.textContent = data.model || "AFK0.1";
+  metaThreshold.textContent = threshold.toFixed(6);
+  metaLatency.textContent = `${Math.round(latencyMs)} ms`;
+
+  if (data.disclaimer) {
+    disclaimerText.textContent = `${data.disclaimer} Trained on pediatric chest X-ray data (ages ~1–5); adult performance is not guaranteed. Always consult a qualified clinician.`;
+  }
+}
+
+async function analyzeImage() {
+  if (!selectedFile) return;
+  setLoading(true);
+  setStatus("Sending scan to AFK0.1 backend…", false);
+
+  const startedAt = performance.now();
+  try {
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    const res = await fetch(`${apiBase()}/predict`, {
+      method: "POST",
+      body: formData,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `Server error (${res.status})`);
+
+    showResult(data, performance.now() - startedAt);
+    setStatus("");
+  } catch (err) {
+    setStatus(`Analysis failed: ${err.message}. Verify the backend server is running at ${apiBase()}.`);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// Event bindings
+settingsToggle.addEventListener("click", () => {
+  const isHidden = apiSettings.hidden;
+  apiSettings.hidden = !isHidden;
+  settingsToggle.setAttribute("aria-expanded", String(isHidden));
+});
+
+checkHealthBtn.addEventListener("click", checkHealth);
+apiBaseInput.addEventListener("change", checkHealth);
+
+dropZone.addEventListener("click", (e) => {
+  if (e.target === removeBtn) return;
+  fileInput.click();
+});
+
+dropZone.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    fileInput.click();
+  }
+});
+
+dropZone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropZone.classList.add("dragover");
+});
+
+dropZone.addEventListener("dragleave", () => {
+  dropZone.classList.remove("dragover");
+});
+
+dropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropZone.classList.remove("dragover");
+  const file = e.dataTransfer?.files?.[0];
+  if (file) handleFile(file);
+});
+
+fileInput.addEventListener("change", () => {
+  handleFile(fileInput.files?.[0]);
+});
+
+removeBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  clearSelection();
+});
+
+predictBtn.addEventListener("click", analyzeImage);
+resetBtn.addEventListener("click", clearSelection);
+
+// Initial health check
+checkHealth();

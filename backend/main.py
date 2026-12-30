@@ -9,9 +9,9 @@ from fastapi import FastAPI, File, HTTPException, UploadFile  # API বানা
 from fastapi.middleware.cors import CORSMiddleware  # website অন্য origin থেকে API call করতে CORS দরকার।
 from PIL import Image, UnidentifiedImageError  # ছবি খোলা ও resize করার জন্য Pillow আনা হচ্ছে।
 
-from config import CLASS_NAMES, CORS_ORIGINS, IMAGE_SIZE, MAX_FILE_MB, MODEL_PATH, THRESHOLD  # setting গুলো config থেকে নেওয়া হচ্ছে।
+from config import CLASS_NAMES, CORS_ORIGINS, IMAGE_SIZE, MAX_FILE_MB, MODEL_NAME, MODEL_PATH, THRESHOLD  # setting গুলো config থেকে নেওয়া হচ্ছে।
 
-app = FastAPI(title="Pneumonia Detection API", version="1.0.0")  # FastAPI app তৈরি করা হচ্ছে।
+app = FastAPI(title=f"{MODEL_NAME} Pneumonia Detection API", version="1.0.0")  # FastAPI app তৈরি করা হচ্ছে।
 app.add_middleware(  # CORS চালু করা হচ্ছে যাতে website browser থেকে /predict call করা যায়।
     CORSMiddleware,  # CORS middleware-এর class।
     allow_origins=CORS_ORIGINS,  # CORS_ORIGINS env থেকে আসে; production-এ নির্দিষ্ট domain দিন।
@@ -31,12 +31,12 @@ def preprocess_image(image_bytes: bytes) -> np.ndarray:  # ছবির bytes �
 
 @app.get("/")  # root URL-এ গেলে API চলছে কিনা জানা যাবে।
 def root():  # root endpoint-এর function।
-    return {"status": "ok", "model": "MobileNetV2", "threshold": THRESHOLD}  # সহজ JSON উত্তর পাঠানো হচ্ছে।
+    return {"status": "ok", "model": MODEL_NAME, "threshold": THRESHOLD}  # সহজ JSON উত্তর পাঠানো হচ্ছে।
 
 
 @app.get("/health")  # server ও model ঠিক আছে কিনা check করার endpoint।
 def health():  # health check function।
-    return {"status": "healthy", "model_loaded": model is not None, "model": "MobileNetV2", "threshold": THRESHOLD}  # model load হয়েছে কিনা জানানো হচ্ছে।
+    return {"status": "healthy", "model_loaded": model is not None, "model": MODEL_NAME, "threshold": THRESHOLD}  # model load হয়েছে কিনা জানানো হচ্ছে।
 
 
 @app.post("/predict")  # ছবি upload করে prediction নেওয়ার মূল endpoint।
@@ -56,6 +56,6 @@ async def predict(file: UploadFile = File(...)):  # form-data-তে "file" ন�
         "pneumonia_probability": round(probability, 6),  # PNEUMONIA probability।
         "normal_probability": round(1.0 - probability, 6),  # NORMAL probability।
         "threshold": THRESHOLD,  # কোন threshold ব্যবহার করা হয়েছে।
-        "model": "MobileNetV2",  # কোন model prediction দিয়েছে।
+        "model": MODEL_NAME,  # কোন model prediction দিয়েছে।
         "disclaimer": "Research prototype only. Not a medical diagnosis.",  # চিকিৎসা-সতর্কতা।
     }  # JSON উত্তর শেষ।
