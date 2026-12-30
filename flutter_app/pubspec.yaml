@@ -1,0 +1,22 @@
+# Pneumonia Detection Flutter app-এর package setting — প্রতিটা line-এ বাংলা comment।
+name: pneumonia_detection # app-এর package নাম (ছোট হাতের, underscore সহ)।
+description: "Chest X-ray pneumonia detection research prototype — FastAPI backend ব্যবহার করে।" # app-এর বর্ণনা।
+publish_to: "none" # এই app pub.dev-এ publish করা হবে না।
+version: 1.0.0+1 # app version: 1.0.0, build number 1।
+
+environment: # Dart/Flutter SDK-এর শর্ত।
+  sdk: ">=3.3.0 <4.0.0" # Dart 3.3 বা তার উপরের version লাগবে।
+
+dependencies: # app চালাতে যেসব package লাগবে।
+  flutter: # Flutter framework নিজে।
+    sdk: flutter # Flutter SDK থেকে নেওয়া হচ্ছে।
+  http: ^1.2.2 # FastAPI backend-এ ছবি পাঠাতে HTTP package।
+  image_picker: ^1.1.2 # gallery/camera থেকে X-ray ছবি বাছতে এই package।
+
+dev_dependencies: # শুধু development-এর সময় লাগবে এমন package।
+  flutter_test: # Flutter-এর test framework।
+    sdk: flutter # Flutter SDK থেকে নেওয়া হচ্ছে।
+  flutter_lints: ^3.0.0 # code-এর ভুল ধরার lint rule।
+
+flutter: # Flutter-নির্দিষ্ট setting।
+  uses-material-design: true # Material Design icon ব্যবহার করা যাবে।

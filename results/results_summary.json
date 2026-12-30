@@ -1,0 +1,23 @@
+{
+  "CustomCNN": {
+    "accuracy": 0.8766,
+    "precision": 0.8425,
+    "recall": 0.9872,
+    "f1": 0.9091,
+    "roc_auc": 0.9496
+  },
+  "MobileNetV2": {
+    "accuracy": 0.9022,
+    "precision": 0.8799,
+    "recall": 0.9769,
+    "f1": 0.9259,
+    "roc_auc": 0.9722
+  },
+  "EfficientNetB0": {
+    "accuracy": 0.8734,
+    "precision": 0.8463,
+    "recall": 0.9744,
+    "f1": 0.9058,
+    "roc_auc": 0.9586
+  }
+}

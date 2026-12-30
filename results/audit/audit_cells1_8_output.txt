@@ -1,0 +1,49 @@
+TensorFlow: 2.22.1
+GPU: []
+Environment setup completed. (sandbox CPU, no T4)
+ZIP size: 1235.51 MB
+Extraction completed.
+Dataset root: /home/hatch/workspace/pneumonia-work/raw/extracted/chest_xray
+
+Dataset directories:
+.DS_Store
+test
+train
+   Split      Class  Image_Count
+0  train     NORMAL         1349
+1  train  PNEUMONIA         3883
+2    val     NORMAL            0
+3    val  PNEUMONIA            0
+4   test     NORMAL          234
+5   test  PNEUMONIA          390
+
+Total images: 5856
+
+Class distribution:
+Class
+NORMAL       1583
+PNEUMONIA    4273
+Name: Image_Count, dtype: int64
+Total files: 5856
+Valid images: 5856
+Corrupted images: 0
+Unique image hashes: 5824
+Duplicate groups: 30
+Duplicate groups across different splits: 0
+Duplicate audit saved.
+             width       height
+count  5856.000000  5856.000000
+mean   1327.880806   970.689037
+std     363.500922   383.392117
+min     384.000000   127.000000
+25%    1056.000000   688.000000
+50%    1281.000000   888.000000
+75%    1560.000000  1187.000000
+max    2916.000000  2713.000000
+
+Image modes:
+mode
+L      5573
+RGB     283
+Name: count, dtype: int64
+AUDIT DONE

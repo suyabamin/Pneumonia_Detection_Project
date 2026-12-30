@@ -1,0 +1,62 @@
+{
+  "project": "Pneumonia Detection from Chest X-ray Images",
+  "research_prototype": true,
+  "not_a_medical_diagnosis": true,
+  "dataset": {
+    "name": "Kermany Chest X-ray (Mendeley Data v2)",
+    "doi": "10.17632/rscbjbr9sj.2",
+    "license": "CC BY 4.0",
+    "total_images": 5856,
+    "test_images": 624,
+    "population": "pediatric approx 1-5 years"
+  },
+  "selected_model": "MobileNetV2",
+  "threshold": 0.929774,
+  "input_size": [
+    224,
+    224,
+    3
+  ],
+  "classes": {
+    "0": "NORMAL",
+    "1": "PNEUMONIA"
+  },
+  "test_metrics": {
+    "CustomCNN": {
+      "accuracy": 0.8766,
+      "precision": 0.8425,
+      "recall": 0.9872,
+      "f1": 0.9091,
+      "roc_auc": 0.9496
+    },
+    "MobileNetV2": {
+      "accuracy": 0.9022,
+      "precision": 0.8799,
+      "recall": 0.9769,
+      "f1": 0.9259,
+      "roc_auc": 0.9722
+    },
+    "EfficientNetB0": {
+      "accuracy": 0.8734,
+      "precision": 0.8463,
+      "recall": 0.9744,
+      "f1": 0.9058,
+      "roc_auc": 0.9586
+    }
+  },
+  "inference_model": {
+    "file": "backend/model/MobileNetV2_inference.keras",
+    "sha256": "bf3cc303839742e4c1c633a7ef789526bfb31873bd2d4964a5987c761bd3d124"
+  },
+  "gradcam": {
+    "last_conv_layer": "out_relu",
+    "normal_probability": 0.375425,
+    "pneumonia_probability": 0.960718
+  },
+  "limitations": [
+    "Pediatric single-source dataset; adult performance not claimed",
+    "No patient-level split possible (no patient IDs)",
+    "Grad-CAM is not proof of clinically correct reasoning",
+    "Initial-vs-finetuned validation AUC provenance gap (Colab disconnect)"
+  ]
+}

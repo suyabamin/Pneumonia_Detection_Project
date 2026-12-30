@@ -1,0 +1,67 @@
+/* Pneumonia Detection website-এর design — প্রতিটা line-এ বাংলা comment। */
+* { box-sizing: border-box; } /* padding/border যেন width-এর ভেতরেই হিসাব হয়। */
+body { /* পুরো page-এর body style। */
+  font-family: system-ui, "Noto Sans Bengali", sans-serif; /* বাংলা সহজে দেখাতে system font। */
+  background: #0f172a; /* গাঢ় নীল-কালো background। */
+  color: #e2e8f0; /* হালকা সাদা লেখা। */
+  margin: 0; /* browser-এর default margin বাদ। */
+  padding: 24px; /* চারপাশে ফাঁকা জায়গা। */
+  display: flex; /* card-কে মাঝখানে আনতে flex layout। */
+  justify-content: center; /* card horizontally মাঝখানে। */
+} /* body style শেষ। */
+.card { /* মূল card box-এর style। */
+  background: #1e293b; /* card-এর background রং। */
+  border-radius: 16px; /* কোণগুলো গোল করা। */
+  padding: 28px; /* card-এর ভেতরে ফাঁকা জায়গা। */
+  max-width: 560px; /* card বেশি চওড়া হবে না। */
+  width: 100%; /* ছোট screen-এ পুরো width নেবে। */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); /* হালকা ছায়া। */
+} /* card style শেষ। */
+h1 { margin: 0 0 8px; font-size: 28px; } /* বড় heading-এর আকার ও margin। */
+.subtitle { color: #94a3b8; margin: 0 0 12px; } /* বর্ণনা লেখা ধূসর রং। */
+.warning { color: #fbbf24; font-size: 14px; } /* সতর্কতা হলুদ রং। */
+label { display: block; margin: 16px 0 6px; font-weight: 600; } /* label আলাদা line-এ, মোটা লেখা। */
+input[type="text"] { /* API address input-এর style। */
+  width: 100%; /* পুরো width। */
+  padding: 10px; /* ভেতরে ফাঁকা জায়গা। */
+  border-radius: 8px; /* কোণ গোল। */
+  border: 1px solid #475569; /* ধূসর border। */
+  background: #0f172a; /* গাঢ় background। */
+  color: #e2e8f0; /* হালকা লেখা। */
+} /* text input style শেষ। */
+input[type="file"] { width: 100%; margin-bottom: 8px; } /* file input পুরো width। */
+.health { font-size: 14px; color: #94a3b8; } /* server status ছোট ধূসর লেখা। */
+.health.ok { color: #4ade80; } /* server ঠিক থাকলে সবুজ। */
+.health.bad { color: #f87171; } /* server না চললে লাল। */
+#preview { /* upload করা ছবির preview style। */
+  width: 100%; /* পুরো width জুড়ে ছবি। */
+  max-height: 360px; /* বেশি লম্বা হবে না। */
+  object-fit: contain; /* ছবি কেটে না গিয়ে পুরোটা দেখাবে। */
+  border-radius: 12px; /* কোণ গোল। */
+  margin: 12px 0; /* উপরে-নিচে ফাঁকা জায়গা। */
+  background: #000; /* X-ray-এর পেছনে কালো background। */
+} /* preview style শেষ। */
+button { /* prediction button-এর style। */
+  width: 100%; /* পুরো width। */
+  padding: 14px; /* বড় করে click করার জায়গা। */
+  font-size: 17px; /* বড় লেখা। */
+  font-weight: 700; /* মোটা লেখা। */
+  border: none; /* border নেই। */
+  border-radius: 10px; /* কোণ গোল। */
+  background: #2563eb; /* নীল button। */
+  color: #fff; /* সাদা লেখা। */
+  cursor: pointer; /* mouse নিলে হাতের চিহ্ন। */
+} /* button style শেষ। */
+button:disabled { background: #475569; cursor: not-allowed; } /* disabled হলে ধূসর। */
+.status { min-height: 20px; color: #f87171; } /* error message লাল; জায়গা ধরে রাখা। */
+#result { margin-top: 20px; border-top: 1px solid #475569; padding-top: 16px; } /* result অংশ আলাদা করা। */
+#predictionText { margin: 0 0 14px; font-size: 26px; } /* prediction বড় লেখা। */
+#predictionText.pneumonia { color: #f87171; } /* PNEUMONIA হলে লাল। */
+#predictionText.normal { color: #4ade80; } /* NORMAL হলে সবুজ। */
+.bar-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; } /* bar-এর সারি পাশাপাশি সাজানো। */
+.bar-row span:first-child { width: 110px; font-size: 13px; } /* bar-এর নামের নির্দিষ্ট width। */
+.bar { flex: 1; height: 16px; background: #334155; border-radius: 8px; overflow: hidden; } /* bar-এর পেছনের খালি অংশ। */
+.fill { height: 100%; width: 0; transition: width 0.5s ease; } /* ভরা অংশ; width বদলালে animation। */
+.fill.pneumonia { background: #ef4444; } /* PNEUMONIA bar লাল। */
+.fill.normal { background: #22c55e; } /* NORMAL bar সবুজ। */
+.meta { color: #94a3b8; font-size: 14px; } /* model/threshold তথ্য ধূসর। */

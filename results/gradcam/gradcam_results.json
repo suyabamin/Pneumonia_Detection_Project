@@ -1,0 +1,20 @@
+[
+  {
+    "true_label": "NORMAL",
+    "sample_file": "IM-0001-0001.jpeg",
+    "pneumonia_probability": 0.375425,
+    "prediction": "NORMAL",
+    "threshold": 0.929774,
+    "last_conv_layer": "out_relu",
+    "overlay_file": "/home/hatch/workspace/your_files/pneumonia/gradcam/gradcam_normal.png"
+  },
+  {
+    "true_label": "PNEUMONIA",
+    "sample_file": "person100_bacteria_475.jpeg",
+    "pneumonia_probability": 0.960718,
+    "prediction": "PNEUMONIA",
+    "threshold": 0.929774,
+    "last_conv_layer": "out_relu",
+    "overlay_file": "/home/hatch/workspace/your_files/pneumonia/gradcam/gradcam_pneumonia.png"
+  }
+]

@@ -1,0 +1,44 @@
+<!DOCTYPE html> <!-- HTML5 document শুরু হচ্ছে। -->
+<html lang="bn"> <!-- page-এর ভাষা বাংলা set করা হচ্ছে। -->
+<head> <!-- head অংশ শুরু: এখানে page-এর setting থাকে। -->
+  <meta charset="UTF-8"> <!-- বাংলা লেখা ঠিকমতো দেখাতে UTF-8 encoding। -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- mobile-এ ঠিক আকারে দেখানোর setting। -->
+  <title>Pneumonia Detection — Research Prototype</title> <!-- browser tab-এ দেখানো title। -->
+  <link rel="stylesheet" href="style.css"> <!-- style.css ফাইল থেকে design আনা হচ্ছে। -->
+</head> <!-- head অংশ শেষ। -->
+<body> <!-- body শুরু: user যা দেখবে সব এখানে। -->
+  <main class="card"> <!-- মাঝখানের মূল card box। -->
+    <h1>🩻 Pneumonia Detection</h1> <!-- বড় heading। -->
+    <p class="subtitle">Chest X-ray upload করুন — MobileNetV2 model prediction দেবে।</p> <!-- ছোট বর্ণনা। -->
+    <p class="warning">⚠️ Research prototype only — এটি medical diagnosis নয়।</p> <!-- চিকিৎসা-সতর্কতা। -->
+
+    <label for="apiBase">API address (FastAPI server):</label> <!-- API address-এর label। -->
+    <input id="apiBase" type="text" value="http://localhost:8000"> <!-- FastAPI server-এর ঠিকানা; deploy হলে বদলাতে হবে। -->
+    <p id="healthStatus" class="health">Server check করা হচ্ছে…</p> <!-- server চলছে কিনা এখানে দেখাবে। -->
+
+    <label for="fileInput">X-ray ছবি বেছে নিন:</label> <!-- ছবি বাছার label। -->
+    <input id="fileInput" type="file" accept="image/*"> <!-- ছবি upload করার input; শুধু image file নেবে। -->
+    <img id="preview" alt="Upload করা X-ray preview" hidden> <!-- বেছে নেওয়া ছবির preview; শুরুতে লুকানো। -->
+
+    <button id="predictBtn" disabled>Prediction নিন</button> <!-- prediction button; ছবি না বাছলে disabled। -->
+    <p id="status" class="status"></p> <!-- loading / error message এখানে দেখাবে। -->
+
+    <section id="result" hidden> <!-- result অংশ; prediction এলে দেখাবে। -->
+      <h2 id="predictionText"></h2> <!-- NORMAL / PNEUMONIA বড় করে দেখাবে। -->
+      <div class="bar-row"> <!-- PNEUMONIA probability bar-এর সারি। -->
+        <span>PNEUMONIA</span> <!-- bar-এর নাম। -->
+        <div class="bar"><div id="pneumoniaBar" class="fill pneumonia"></div></div> <!-- লাল bar; width JS দিয়ে set হবে। -->
+        <span id="pneumoniaPct"></span> <!-- শতাংশ লেখা। -->
+      </div> <!-- PNEUMONIA সারি শেষ। -->
+      <div class="bar-row"> <!-- NORMAL probability bar-এর সারি। -->
+        <span>NORMAL</span> <!-- bar-এর নাম। -->
+        <div class="bar"><div id="normalBar" class="fill normal"></div></div> <!-- সবুজ bar। -->
+        <span id="normalPct"></span> <!-- শতাংশ লেখা। -->
+      </div> <!-- NORMAL সারি শেষ। -->
+      <p id="metaText" class="meta"></p> <!-- model ও threshold তথ্য। -->
+      <p id="disclaimerText" class="warning"></p> <!-- API থেকে আসা disclaimer। -->
+    </section> <!-- result অংশ শেষ। -->
+  </main> <!-- মূল card শেষ। -->
+  <script src="script.js"></script> <!-- script.js ফাইল থেকে logic আনা হচ্ছে। -->
+</body> <!-- body শেষ। -->
+</html> <!-- document শেষ। -->
